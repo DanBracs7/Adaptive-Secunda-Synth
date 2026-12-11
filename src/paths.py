@@ -1,8 +1,8 @@
 """
 Central path configuration for notebooks and scripts.
 
-Before the revision every notebook hardcoded its own Kaggle paths. All
-paths are now resolved here, in this order:
+All paths used by the notebooks and scripts are resolved here, in this
+order:
 
   1. environment variable SECUNDA_<NAME> (e.g. SECUNDA_CKPT_SLAKH_FT),
      useful to point a single entry somewhere else;

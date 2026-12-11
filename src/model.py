@@ -1,3 +1,16 @@
+"""
+SecundaTransformer: causal Transformer over delayed EnCodec codes,
+conditioned frame by frame on tension and combat score.
+
+Each delayed position enters as the sum of the embeddings of its Q codebook
+IDs (PAD has a zero embedding), a learned position embedding and an MLP of
+the controls of the codebook-0 target frame. After the pre-norm encoder
+(causal mask), every codebook has its own linear output head, applied to
+the hidden state modulated with FiLM, (1 + gamma) * h + beta, where gamma
+and beta come from a shared MLP of the controls of the frame that codebook
+predicts.
+"""
+
 import torch
 import torch.nn as nn
 

@@ -235,7 +235,7 @@ def test_evaluate_on_loader_matches_notebook():
     assert expected == observed
 
 
-def test_load_checkpoint_model_round_trip(tmp_path=None):
+def test_load_checkpoint_model_round_trip():
     import tempfile
 
     model = make_small_model(seed=7)

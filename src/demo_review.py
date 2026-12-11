@@ -92,7 +92,7 @@ def clip_files(setting, row):
 # ── Page ──
 
 PAGE_TEMPLATE = """<!doctype html>
-<html lang="it"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demo bank review</title>
 <style>
@@ -111,10 +111,10 @@ button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(
 input[type=text]{font:inherit;width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 label{cursor:pointer}.count{font-variant-numeric:tabular-nums}
 </style></head><body><main>
-<h1>Demo bank: scelta dei clip</h1>
-<p class="muted">Per ogni passaggio: <b>generato</b> = solo la parte generata (quello che andrebbe nella demo); <b>loop</b> = più take brevi dallo stesso prompt, unite con dissolvenze; <b>con prompt</b> = prompt reale + parte generata, per sentire se la continuazione segue il prompt. Spunta <b>tieni</b> sui clip da usare nella demo. Le scelte restano salvate in questo browser; alla fine premi <b>Esporta CSV</b> e salva il file come <code>outputs/demo_bank/demo_selection.csv</code>.</p>
+<h1>Demo bank: clip selection</h1>
+<p class="muted">For every passage: <b>generated</b> = the generated part only (what the demo would play); <b>loop</b> = several short takes from the same prompt, joined with crossfades; <b>with prompt</b> = real prompt + generated part, to hear whether the continuation follows the prompt. Tick <b>keep</b> on the clips to use in the demo. The choices stay saved in this browser; at the end press <b>Export CSV</b> and save the file as <code>outputs/demo_bank/demo_selection.csv</code>.</p>
 <p class="muted">Impostazioni: __SETTINGS__</p>
-<div class="bar"><button class="primary" id="export">Esporta CSV</button><span class="count" id="counts"></span><button id="stop">&#9632; Stop</button></div>
+<div class="bar"><button class="primary" id="export">Export CSV</button><span class="count" id="counts"></span><button id="stop">&#9632; Stop</button></div>
 __BODY__
 <audio id="player"></audio>
 </main>
@@ -145,8 +145,8 @@ function updateCounts() {
     counts[c.setting][c.label] = (counts[c.setting][c.label] || 0) + 1;
   }
   $("counts").textContent = Object.keys(counts).length
-    ? "Tenuti: " + Object.entries(counts).map(([s, n]) => `${s} ${n.chill || 0} chill / ${n.fight || 0} fight`).join(" · ")
-    : "Nessun clip tenuto";
+    ? "Kept: " + Object.entries(counts).map(([s, n]) => `${s} ${n.chill || 0} chill / ${n.fight || 0} fight`).join(" · ")
+    : "No clip kept";
 }
 
 for (const c of CLIPS) {
@@ -199,18 +199,18 @@ def build_page(settings, passages):
                     if row.get("takes"):
                         play_label = f"&#9654; loop ({html.escape(row['takes'])} take, {html.escape(row.get('loop_seconds', '?'))} s)"
                     else:
-                        play_label = "&#9654; generato"
+                        play_label = "&#9654; generated"
                     name = html.escape(row["clip"].rsplit("_", 1)[-1])
                     cells.append(
                         f'<div class="cell" data-key="{html.escape(key)}">'
                         f'<b>{html.escape(setting)}</b> <span class="muted">{name} &middot; {html.escape(details)}</span>'
                         f'<div class="row"><button data-src="{html.escape(generated)}">{play_label}</button>'
-                        f'<button data-src="{html.escape(with_prompt)}">&#9654; con prompt</button>'
-                        f'<label><input type="checkbox"> tieni</label></div>'
-                        f'<div class="row"><input type="text" placeholder="nota (facoltativa)"></div></div>')
+                        f'<button data-src="{html.escape(with_prompt)}">&#9654; with prompt</button>'
+                        f'<label><input type="checkbox"> keep</label></div>'
+                        f'<div class="row"><input type="text" placeholder="note (optional)"></div></div>')
             cards.append(
                 f'<div class="card"><div class="head"><b>{html.escape(passage["title"])}</b>'
-                f'<span class="muted">prompt da {html.escape(passage["prompt_start"])}</span></div>'
+                f'<span class="muted">prompt from {html.escape(passage["prompt_start"])}</span></div>'
                 f'<div class="grid">{"".join(cells)}</div></div>')
         count = len(cards)
         sections.append(f"<h2>{html.escape(label.capitalize())} ({count})</h2>" + "".join(cards))

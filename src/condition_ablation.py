@@ -1,12 +1,12 @@
 """
 Experiment E1: does the model use its conditions?
 
-The professor's main objection: all reported metrics are teacher-forced
-cross-entropies, which would look similar even if the FiLM conditioning
-were disconnected. E1 tests exactly this. The same test segments are
-evaluated with the real conditions and with conditions that carry less or
-wrong information; if the model uses the conditions, the cross-entropy of
-the real tokens must increase when they are replaced.
+A teacher-forced cross-entropy alone could look similar even if the FiLM
+conditioning were disconnected, so E1 tests the conditions directly. The
+same test segments are evaluated with the real conditions and with
+conditions that carry less or wrong information; if the model uses the
+conditions, the cross-entropy of the real tokens must increase when they
+are replaced.
 
 The conditions are replaced at frame level, before the delay pattern is
 applied (prepare_batch_for_model), so every variant goes through the same

@@ -18,19 +18,27 @@ Skyrim and Witcher 3 soundtrack excerpts.
 - Demo: <https://danbracs7.github.io/Adaptive-Secunda-Synth/> (see *Demo* below)
 
 
-## Changes since the first submission
 
-The first submission is tagged
-[`submission-v1`](https://github.com/DanBracs7/Adaptive-Secunda-Synth/tree/submission-v1);
-the full difference is
-[`submission-v1...main`](https://github.com/DanBracs7/Adaptive-Secunda-Synth/compare/submission-v1...main).
-Since then, the evaluation adds four experiments on the controls and on
-the fine-tuning (E1-E4); the generation code is new (`src/generation.py`,
-which undoes the delay pattern and passes the controls on their training
-scale; the old script is in `src/archive/`); the report is rewritten; the
-notebooks run from this repository and are saved with their outputs; and
-the checkpoints and tensors are public on Kaggle. A key/value cache for
-faster generation and a playable browser demo are also new.
+
+## Model and data
+
+- **Model** (`src/model.py`): 14 pre-norm Transformer layers with a causal
+  mask (width 448, 8 heads, feed-forward 2304). Each position is the sum
+  of the embeddings of the 8 delayed codebook IDs, a learned position
+  embedding and an MLP of the controls; every codebook has its own output
+  head, modulated by FiLM, (1 + γ)·h + β, with γ and β computed from the
+  controls of the frame that codebook predicts.
+- **Data** (`manifests/all_tracks.csv`): Slakh2100 mixtures encoded with
+  EnCodec 24 kHz (75 frames/s): 1,229 training, 166 validation and 151
+  test tracks, the test tracks taken from Slakh's own test split.
+  Soundtracks: Skyrim 32 + 6 and Witcher 3 29 + 6 tracks (training +
+  validation).
+- **Training**: 20 random 10-s crops per track, batch 24, AdamW with
+  warmup and cosine decay, cross-entropy averaged over the 8 codebooks
+  with per-codebook weights.
+- **Metric**: teacher-forced cross-entropy of each codebook on one fixed
+  10-s crop of each of the 151 Slakh test tracks; the tables report the
+  unweighted mean over Q0-Q7.
 
 ## Results at a glance
 
@@ -65,8 +73,7 @@ All numbers come from the executed notebooks and scripts listed below.
 | Slakh-FT | Baseline + 25,625 steps, 1,229 tracks, new loss weights | 4.97 |
 | OST-FT | Slakh-FT + 1,428 steps on the soundtrack excerpts | 5.05 |
 
-The first submission called Baseline, Slakh-FT and OST-FT "CP3", "CP1"
-and "CP2".
+
 
 ## Demo
 
@@ -101,7 +108,7 @@ consecutive clips of the same state.
   of E2.
 
 To rebuild the page (needs the OST-FT checkpoint and the soundtrack
-audio, which is not distributed, and the WAV files of notebook 05):
+tensors, which are not distributed, and the WAV files of notebook 05):
 
 ```bash
 python src/demo_clips.py bank --settings base fine_t07       # 5-s clips
@@ -132,27 +139,30 @@ them; their outputs are kept in the executed notebooks.
 
 ## Notebooks
 
-Every notebook is executed, keeps its outputs, and lists its Kaggle
-inputs in its first cell, except `06_e4_control_runs`, which is a
+Notebooks 00-08 are executed, keep their outputs and list their Kaggle
+inputs in their first cell, except `06_e4_control_runs`, which is a
 template: R1 and R2 use the same notebook with a different `RUN_NAME`,
 and each took 18-20 hours on a T4 over two Kaggle sessions, so each
 was executed in its own copy, `06_e4_control_runs_R1` and
 `06_e4_control_runs_R2`, which keep their outputs. On Kaggle each
-notebook clones this repository and imports the code from `src/`; all
-paths are resolved by `src/paths.py`.
+notebook clones this repository (branch `revision`, identical to `main`)
+and imports the code from `src/`; all paths are resolved by
+`src/paths.py`. The training notebooks in `archive/` ran over several
+Kaggle sessions with checkpoint resume, so their outputs were not kept;
+notebook 00 shows the training history stored in the checkpoints.
 
 | Notebook | Content | Report |
 |---|---|---|
 | `00_checkpoint_provenance` | Identity and training configuration of every checkpoint | Method |
 | `01_eval_teacher_forced` | Per-codebook test cross-entropy of Baseline, Slakh-FT, OST-FT | Table 1, appendix |
 | `02_control_statistics_audit` | Distributions of the controls, normalisation checks | Method, appendix |
-| `03_generation_smoke_test` | Corrected generation: logits equal to teacher forcing, speed | Method |
+| `03_generation_smoke_test` | Generation check: logits equal to teacher forcing, speed | Method |
 | `04_condition_ablation` | E1: zeroed, constant, shuffled and swapped controls | Section 4, appendix |
 | `05_control_adherence` | E2: controls measured on 288 generated clips | Section 4, Figure 1, appendix |
 | `06_e4_control_runs` (`_R1`, `_R2`) | E4: training and test evaluation of the control runs | Section 4, Table 1 |
 | `07_e4_decomposition` | E4: decomposition with bootstrap confidence intervals | Section 4, appendix |
 | `08_e4_crop_reuse` | E4: crops reused by the original training notebooks | Section 4, appendix |
-| `archive/` | Original notebooks of the first submission (tokenizer, training, evaluation) | - |
+| `archive/` | Notebooks that built the tensors, trained the checkpoints and ran the original evaluation, kept as they were run; `src/` re-implements the parts the experiments use | - |
 
 Scripts outside the notebooks:
 
@@ -170,13 +180,18 @@ Scripts outside the notebooks:
   Slakh prompt candidates.
 - `src/benchmark_generation.py`: generation speed with and without the
   key/value cache.
+- `src/build_manifest.py`, `src/validate_manifest.py`,
+  `src/check_manifest.py`: build the track list and check that train,
+  validation and test are disjoint and that the 800-track splits are
+  unchanged.
 
 ## Repository structure
 
 ```text
 src/          model, data, controls, generation, training loop, experiments, demo
+src/archive/  earlier scripts (previous generator, data and codec checks), not used by the notebooks
 tests/        tests of the code (no GPU or checkpoint needed)
-notebooks/    executed notebooks 00-08, archive/ with the first submission
+notebooks/    executed notebooks 00-08; archive/ with the notebooks that built the tensors and trained the checkpoints
 configs/      normalisation statistics, excluded tensors, preprocessing configuration, demo passages
 manifests/    track list with train / validation / test split (all_tracks.csv; older versions kept for the earlier splits)
 csv/          per-track feature tables, used to check configs/norm_stats.json (notebook 02, src/verify_norm_stats.py)
@@ -204,7 +219,37 @@ for test in tests/test_*.py; do python "$test"; done
 Local data and checkpoints go where `src/paths.py` expects them
 (`datasets/slakh_final_1395_tensors/{train,test}/`, `checkpoints/`); any
 single path can be overridden with an environment variable
-`SECUNDA_<NAME>`, for example `SECUNDA_CKPT_OST_FT`.
+`SECUNDA_<NAME>`, for example `SECUNDA_CKPT_OST_FT`. To use the public
+data, download the Kaggle inputs listed under *Checkpoints and data*:
+the contents of `slakh-tensors-final` (`train/`, `test/`) go in
+`datasets/slakh_final_1395_tensors/`, the checkpoint files, with their
+original names, in `checkpoints/`.
+
+- **Training**: `notebooks/06_e4_control_runs.ipynb` (set `RUN_NAME`)
+  trains with `src/training_loop.py`.
+- **Generation**: a 10-s clip from a 1-s prompt of a Slakh test track,
+  run from the repository root (the first call downloads the EnCodec
+  weights):
+
+```python
+import sys
+sys.path.insert(0, "src")
+
+from paths import get_path
+from training_utils import load_checkpoint_model
+from generation import (constant_control, with_prompt_controls, load_prompt,
+                        generate_codes, load_codec, decode_codes, save_wav)
+
+model, _ = load_checkpoint_model(get_path("ckpt_slakh_ft"), "cpu")
+prompt, prompt_tension, prompt_combat = load_prompt(
+    get_path("slakh_test") / "test_003.pt", start_frame=0, prompt_frames=75)
+
+frames = 75 * 10                                    # 10 s at 75 frames/s
+tension = with_prompt_controls(constant_control(0.77, frames), prompt_tension)
+combat = with_prompt_controls(constant_control(0.85, frames), prompt_combat)
+codes = generate_codes(model, prompt, tension[None], combat[None], seed=0)
+save_wav("clip.wav", decode_codes(load_codec("cpu"), codes)[0])
+```
 
 ## Limitations
 
@@ -215,3 +260,11 @@ small effect, only at high tension. A small listening check (three
 listeners, E3) heard that effect, but not the tension contrast once
 loudness was matched. Generation runs slower than real time on a CPU,
 so the demo plays pre-generated clips.
+
+## Earlier version
+
+The version submitted in September 2026 is tagged
+[`submission-v1`](https://github.com/DanBracs7/Adaptive-Secunda-Synth/tree/submission-v1);
+its checkpoints CP3, CP1 and CP2 are the Baseline, Slakh-FT and OST-FT
+above (the losses it reported are weighted; Table 5 of the report gives
+both).

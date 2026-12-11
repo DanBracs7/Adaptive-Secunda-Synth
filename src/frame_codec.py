@@ -39,22 +39,6 @@ def validate_code_tensor(
         )
 
 
-def validate_condition_tensor(condition, name, batch_size, time_steps):
-    if condition.ndim != 2:
-        raise ValueError(
-            f"{name} must be shaped [batch, time], "
-            f"got {tuple(condition.shape)}"
-        )
-
-    expected_shape = (batch_size, time_steps)
-
-    if tuple(condition.shape) != expected_shape:
-        raise ValueError(
-            f"{name} must have shape {expected_shape}, "
-            f"got {tuple(condition.shape)}"
-        )
-
-
 class CodebookSerializer:
     """
     Implements the diagonal delayed-codebook pattern.
@@ -219,7 +203,9 @@ def delay_conditions_by_codebook(tension, combat_score, num_codebooks=NUM_CODEBO
 
 def prepare_next_frame_batch(batch, serializer=None):
     """
-    Updated to return codebook-aligned conditions.
+    Delayed inputs and targets of one batch, with the conditions aligned to
+    the target positions. Returns a dict with input_codes, target_codes,
+    target_tension, target_combat and target_mask, each [B, Q, T + Q - 2].
     """
     if serializer is None:
         serializer = CodebookSerializer()

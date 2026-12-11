@@ -143,6 +143,8 @@ def encode_mp3(audio, sample_rate=SAMPLE_RATE):
 
 
 # ── Page ──
+# The page is in Italian because the listeners were Italian speakers; its
+# question reads "Which one sounds more like combat music?".
 
 PAGE_TEMPLATE = """<!doctype html>
 <html lang="it"><head><meta charset="utf-8">
