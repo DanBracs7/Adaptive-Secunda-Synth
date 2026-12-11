@@ -17,6 +17,12 @@ Skyrim and Witcher 3 soundtrack excerpts.
 - Report: [`DLAIReport2026.pdf`](DLAIReport2026.pdf)
 - Demo: <https://danbracs7.github.io/Adaptive-Secunda-Synth/> (see *Demo* below)
 
+![Tension requested and measured around a step at 5 s](figures/fig1_control_adherence.png)
+
+*Tension requested (dashed) and measured on the generated audio around a
+step at 5 s (E2: mean over 24 prompt–seed pairs, 95% CI); the first second
+is the real prompt.*
+
 
 
 
