@@ -10,7 +10,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Using device: {device}")
 
-    # 1) Point to the ORIGINAL Slakh mix.flac you downloaded
+    # 1) Path to an original Slakh mix.flac
     track_path = Path("track173(id_398)mix.flac")  # <-- adjust filename/path
     assert track_path.exists(), f"File not found: {track_path}"
 

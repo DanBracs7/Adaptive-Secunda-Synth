@@ -142,11 +142,11 @@ def find_audio_files(folder: Path):
         if f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS
     ])
 
-# 1. Extract raw features (what you already did)
+# Find the audio files (FLAC/MP3 duplicates removed)
 audio_files = find_audio_files_deduped(DATA_DIR)   # dedupe flac/mp3 first
 print(f"Found {len(audio_files)} audio files")
 
-# 1. Extract (re-run needed — percussive_loudness is new)
+# 1. Extract the features of every track
 results = []
 for i, fp in enumerate(audio_files):
     try:
@@ -174,6 +174,6 @@ df_fixed.to_csv(SAVE_DIR / "combat_chill_profile_normalized.csv", index=False)
 print(f"Saved raw features to: {SAVE_DIR / 'combat_chill_profile_raw.csv'}")
 print(f"Saved normalized scores to: {SAVE_DIR / 'combat_chill_profile_normalized.csv'}")
 
-# If df is still in memory from the run, just do:
+# Re-normalise the features of df (previous run) and rescore
 df_fixed = normalize_features_and_rescore(df)
 print(df_fixed.sort_values("combat_score", ascending=False)[["track_id", "combat_score", "chill_score"]].to_string(index=False))

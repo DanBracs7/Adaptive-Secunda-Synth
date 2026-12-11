@@ -83,8 +83,8 @@ pad. Inside the enemy camp the game requests combat music (tension 0.77,
 combat score 0.85), outside it exploration music (0.30, 0.21). The page
 is `docs/index.html`, one self-contained file served by GitHub Pages.
 
-Secunda does not generate in real time on a CPU (about twice the clip
-duration), so the demo plays clips generated in advance by OST-FT and
+Secunda does not generate in real time on a CPU (2.4 times the clip
+duration with 6 threads, `results/benchmark_cpu.txt`), so the demo plays clips generated in advance by OST-FT and
 crossfades between them: 1.5 s when the state changes, 0.5 s between
 consecutive clips of the same state.
 
@@ -146,8 +146,9 @@ and each took 18-20 hours on a T4 over two Kaggle sessions, so each
 was executed in its own copy, `06_e4_control_runs_R1` and
 `06_e4_control_runs_R2`, which keep their outputs. On Kaggle each
 notebook clones this repository (branch `revision`, identical to `main`)
-and imports the code from `src/`; all paths are resolved by
-`src/paths.py`. The training notebooks in `archive/` ran over several
+and imports the code from `src/`; paths are resolved by `src/paths.py`,
+except a few extra inputs of notebooks 00 and 02, which have their own
+`SECUNDA_*` variables. The training notebooks in `archive/` ran over several
 Kaggle sessions with checkpoint resume, so their outputs were not kept;
 notebook 00 shows the training history stored in the checkpoints.
 
@@ -179,7 +180,8 @@ Scripts outside the notebooks:
 - `src/prompt_candidates.py`: stored controls of the demo passages and
   Slakh prompt candidates.
 - `src/benchmark_generation.py`: generation speed with and without the
-  key/value cache.
+  key/value cache (on 6 CPU threads: 2.4 and 28 times the clip duration,
+  `results/benchmark_cpu.txt`).
 - `src/build_manifest.py`, `src/validate_manifest.py`,
   `src/check_manifest.py`: build the track list and check that train,
   validation and test are disjoint and that the 800-track splits are
@@ -209,6 +211,9 @@ python -m venv .venv
 source .venv/bin/activate            # Windows: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+
+With uv, the same environment is created with `uv venv` followed by
+`uv pip install -r requirements.txt`.
 
 Run the tests from the repository root (Git Bash or any POSIX shell):
 
