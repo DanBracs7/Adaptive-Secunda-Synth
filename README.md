@@ -19,9 +19,9 @@ Skyrim and Witcher 3 soundtrack excerpts.
 
 ![Tension requested and measured around a step at 5 s](figures/fig1_control_adherence.png)
 
-*Tension requested (dashed) and measured on the generated audio around a
-step at 5 s (E2: mean over 24 prompt–seed pairs, 95% CI); the first second
-is the real prompt.*
+*The requested tension (dashed) steps from low to high at 5 s; the coloured
+lines are the tension measured on the generated audio (mean of 24 clips per
+model, 95% CI). The first second is the real prompt.*
 
 
 
